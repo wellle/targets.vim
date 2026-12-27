@@ -142,10 +142,10 @@ function! s:quoteEscape(delimiter)
     endif
 
     let escapedqe = escape(&quoteescape, ']^-\')
-    let lookbehind = '[' . escapedqe . ']'
-    if v:version >= 704
-        return lookbehind . '\@1<!' . a:delimiter
-    else
-        return lookbehind . '\@<!'  . a:delimiter
-    endif
+    let esc = '[' . escapedqe . ']'
+    " Match complete escape pairs from the start of the run.
+    let prefix = '\%(^\|[^' . escapedqe . ']\)\%(' . esc . esc . '\)*'
+    " The backtracking engine can exceed maxmempattern on long escape runs.
+    let engine = v:version >= 704 ? '\%#=2' : ''
+    return engine . '\%(' . prefix . '\)\@<=' . a:delimiter
 endfunction
